@@ -1,0 +1,43 @@
+<!-- pages/memo-create/index.wxml -->
+<navigation-bar title="新建备忘录" color="black" background="#F7F7F7"></navigation-bar>
+
+<scroll-view class="page-scroll" scroll-y="true">
+  <view class="container">
+
+    <view class="page-title">新建备忘录</view>
+    <view class="page-subtitle">把你想记的内容写下来</view>
+
+    <view class="card">
+      <view class="label">备忘录内容</view>
+      <textarea
+        class="textarea"
+        placeholder="例如：明天下午三点提醒我买衣服"
+        value="{{content}}"
+        bindinput="onContentInput"
+      />
+    </view>
+
+    <view class="card">
+      <view class="label">分类</view>
+      <input
+        class="input"
+        placeholder="例如：生活 / 学习 / 工作 / 游戏"
+        value="{{category}}"
+        bindinput="onCategoryInput"
+      />
+    </view>
+
+    <view class="card">
+      <view class="label">提醒时间</view>
+      <input
+        class="input"
+        placeholder="例如：明天下午三点"
+        value="{{remindTimeText}}"
+        bindinput="onRemindTimeInput"
+      />
+    </view>
+
+    <button class="save-btn" bindtap="onSaveMemo">保存备忘录</button>
+
+  </view>
+</scroll-view>

@@ -1,0 +1,111 @@
+<navigation-bar title="备忘录" back="{{false}}" color="black" background="#F7F7F7"></navigation-bar>
+
+<scroll-view class="page-scroll" scroll-y="true">
+  <view class="container">
+
+    <view class="header">
+      <view class="header-row">
+        <view class="add-icon" bindtap="goCreatePage">＋</view>
+        <view class="title">备忘录</view>
+        <view class="header-placeholder"></view>
+      </view>
+
+      <view class="subtitle">共 {{stats.all}} 条备忘录</view>
+    </view>
+
+    <view class="stats-row">
+      <view class="stat-card">
+        <view class="stat-num">{{stats.all}}</view>
+        <view class="stat-label">全部</view>
+      </view>
+
+      <view class="stat-card">
+        <view class="stat-num">{{stats.pending}}</view>
+        <view class="stat-label">未完成</view>
+      </view>
+
+      <view class="stat-card">
+        <view class="stat-num">{{stats.completed}}</view>
+        <view class="stat-label">已完成</view>
+      </view>
+    </view>
+
+    <view class="filter-bar">
+      <view
+        class="filter-item {{currentFilter === 'all' ? 'active' : ''}}"
+        data-filter="all"
+        bindtap="onFilterTap"
+      >
+        全部
+      </view>
+
+      <view
+        class="filter-item {{currentFilter === 'pending' ? 'active' : ''}}"
+        data-filter="pending"
+        bindtap="onFilterTap"
+      >
+        未完成
+      </view>
+
+      <view
+        class="filter-item {{currentFilter === 'completed' ? 'active' : ''}}"
+        data-filter="completed"
+        bindtap="onFilterTap"
+      >
+        已完成
+      </view>
+    </view>
+
+    <view class="section-title">备忘录列表</view>
+
+    <block wx:if="{{filteredMemos.length > 0}}">
+      <block wx:for="{{filteredMemos}}" wx:key="memoId">
+        <view class="memo-card">
+          <view class="memo-top">
+            <view class="memo-content {{item.status === 'completed' ? 'completed-text' : ''}}">
+              {{item.content}}
+            </view>
+
+            <view class="status-tag {{item.status === 'completed' ? 'done' : 'pending'}}">
+              {{item.status === 'completed' ? '已完成' : '未完成'}}
+            </view>
+          </view>
+
+          <view class="memo-meta">
+            分类：{{item.category || '生活'}}
+          </view>
+
+          <view class="memo-meta">
+            提醒：{{item.remindTimeText || '无提醒时间'}}
+          </view>
+
+          <view class="memo-actions">
+            <button
+              class="action-btn complete-btn"
+              data-id="{{item.memoId}}"
+              bindtap="toggleComplete"
+            >
+              {{item.status === 'completed' ? '取消完成' : '标记完成'}}
+            </button>
+
+            <button
+              class="action-btn delete-btn"
+              data-id="{{item.memoId}}"
+              bindtap="deleteMemo"
+            >
+              删除
+            </button>
+          </view>
+        </view>
+      </block>
+    </block>
+
+    <view wx:else class="empty-box">
+      <view class="empty-title">还没有备忘录</view>
+      <view class="empty-desc">点击左上角加号，新建第一条备忘录</view>
+    </view>
+
+    <view class="bottom-space"></view>
+
+  </view>
+</scroll-view>

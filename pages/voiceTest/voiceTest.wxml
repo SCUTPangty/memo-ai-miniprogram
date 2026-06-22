@@ -1,0 +1,55 @@
+<view class="container">
+  <view class="title">语音输入</view>
+
+  <view class="tips">
+    点击按钮开始录音，再点击一次结束录音。识别成功后，点击“使用识别结果”返回首页。
+  </view>
+
+  <view class="card">
+    <view class="label">最终识别结果</view>
+    <view class="text">
+      {{finalText || "暂无识别结果"}}
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="label">实时识别内容</view>
+    <view class="temp-text">
+      {{tempText || "录音过程中会显示实时识别内容"}}
+    </view>
+  </view>
+
+  <view class="card">
+  <view class="label">调试信息</view>
+  <view class="temp-text">
+    {{debugText}}
+  </view>
+</view>
+
+  <view class="status {{isRecording ? 'recording-text' : ''}}">
+    当前状态：{{isRecording ? "正在录音" : "未录音"}}
+  </view>
+
+  <button
+    class="voice-btn {{isRecording ? 'recording' : ''}}"
+    bindtap="toggleRecord"
+  >
+    {{isRecording ? "点击结束录音" : "点击开始录音"}}
+  </button>
+
+  <button
+    wx:if="{{finalText}}"
+    class="use-btn"
+    bindtap="useFinalText"
+  >
+    使用识别结果
+  </button>
+
+  <button class="normal-btn" bindtap="clearText">
+    清空结果
+  </button>
+
+  <button class="normal-btn" bindtap="goBack">
+    返回首页
+  </button>
+</view>

@@ -1,0 +1,129 @@
+{
+  "apis": [
+    {
+      "name": "addMemo",
+      "description": "添加一条新的备忘录或待办事项。适用于用户想记录、提醒、安排某件事情的场景。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "备忘录或待办的核心内容，例如：买洗衣液、写项目报告、问小王项目进度"
+          },
+          "category": {
+            "type": "string",
+            "description": "备忘录分类，例如：生活、购物、学习、工作、人情、游戏"
+          },
+          "remindTimeText": {
+            "type": "string",
+            "description": "用户表达的提醒时间原文，例如：明天下午三点、下次去超市、今晚十二点。没有时间时可为空字符串"
+          },
+          "priority": {
+            "type": "string",
+            "description": "优先级，可取 low、normal、high。普通事项默认为 normal"
+          }
+        },
+        "required": ["content"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "memo": {
+            "type": "object",
+            "description": "创建成功的备忘录对象"
+          }
+        }
+      }
+    },
+    {
+      "name": "queryMemo",
+      "description": "查询用户已有的备忘录或待办事项。适用于用户询问今天有什么要做、还有什么没完成、购物清单有什么、已经完成了哪些等场景。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "要查询的分类，例如：生活、购物、学习、工作、人情、游戏。不限制分类时传空字符串"
+          },
+          "status": {
+            "type": "string",
+            "description": "待办状态，可取 all、pending、completed。all 表示全部，pending 表示未完成，completed 表示已完成"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "memos": {
+            "type": "array",
+            "description": "查询到的备忘录列表"
+          },
+          "total": {
+            "type": "number",
+            "description": "查询到的备忘录数量"
+          }
+        }
+      }
+    },
+    {
+      "name": "completeMemo",
+      "description": "将一条备忘录或待办标记为完成。优先使用 memoId 精确匹配；如果没有 memoId，则根据关键词匹配未完成事项。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "memoId": {
+            "type": "string",
+            "description": "备忘录唯一 ID。若用户是通过列表或卡片选择某条备忘录，应优先传入 memoId"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "用于匹配备忘录内容的关键词，例如：洗衣液、论文、小王"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "matched": {
+            "type": "boolean",
+            "description": "是否找到并完成了对应备忘录"
+          },
+          "memo": {
+            "type": "object",
+            "description": "被标记完成的备忘录对象"
+          }
+        }
+      }
+    },
+    {
+      "name": "deleteMemo",
+      "description": "删除一条备忘录或待办。优先使用 memoId 精确删除；如果没有 memoId，则根据关键词匹配删除。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "memoId": {
+            "type": "string",
+            "description": "备忘录唯一 ID。若用户是通过列表或卡片选择某条备忘录，应优先传入 memoId"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "用于匹配备忘录内容的关键词，例如：洗衣液、论文、小王"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "description": "是否成功删除"
+          },
+          "memo": {
+            "type": "object",
+            "description": "被删除的备忘录对象"
+          }
+        }
+      }
+    }
+  ]
+}
