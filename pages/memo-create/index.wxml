@@ -1,8 +1,13 @@
 <!-- pages/memo-create/index.wxml -->
-<navigation-bar title="新建备忘录" color="black" background="#F7F7F7"></navigation-bar>
 
 <scroll-view class="page-scroll" scroll-y="true">
   <view class="container">
+
+    <view class="top-row">
+      <view class="back-btn" bindtap="handleBack">
+        ＜返回
+      </view>
+    </view>
 
     <view class="page-title">新建备忘录</view>
     <view class="page-subtitle">把你想记的内容写下来</view>
@@ -37,7 +42,15 @@
       />
     </view>
 
-    <button class="save-btn" bindtap="onSaveMemo">保存备忘录</button>
+    <button class="draft-btn" bindtap="saveDraft">
+      保存草稿
+    </button>
+
+    <button class="create-btn" bindtap="onCreateMemo">
+      创建备忘录
+    </button>
+
+    <view class="bottom-space"></view>
 
   </view>
 </scroll-view>

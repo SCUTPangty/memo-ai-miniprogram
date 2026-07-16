@@ -1,35 +1,118 @@
-<navigation-bar title="备忘录" back="{{false}}" color="black" background="#F7F7F7"></navigation-bar>
+<!-- pages/memo-list/index.wxml -->
 
-<scroll-view class="page-scroll" scroll-y="true">
+<scroll-view
+  class="page-scroll"
+  scroll-y="true"
+>
   <view class="container">
 
+    <!-- 标题与手动创建入口 -->
     <view class="header">
-      <view class="header-row">
-        <view class="add-icon" bindtap="goCreatePage">＋</view>
-        <view class="title">备忘录</view>
-        <view class="header-placeholder"></view>
+
+      <view
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+        "
+      >
+        <!-- 黄色加号：手动创建备忘录 -->
+        <navigator
+          url="/pages/memo-create/index"
+          open-type="navigate"
+          hover-class="none"
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 76rpx;
+            height: 76rpx;
+            margin-right: 18rpx;
+            background: #f2cc59;
+            color: #111111;
+            border-radius: 50%;
+            font-size: 56rpx;
+            font-weight: 500;
+            line-height: 76rpx;
+            box-sizing: border-box;
+          "
+        >
+          ＋
+        </navigator>
+
+        <view class="title">
+          备忘录
+        </view>
       </view>
 
-      <view class="subtitle">共 {{stats.all}} 条备忘录</view>
+      <view class="subtitle">
+        共 {{stats.all}} 条备忘录
+      </view>
     </view>
 
+    <!-- 微信 AI 入口 -->
+    <view
+      class="ai-entry-card {{openingAgent ? 'disabled' : ''}}"
+      bindtap="openWechatAI"
+      hover-class="ai-entry-card-hover"
+      hover-stay-time="80"
+    >
+      <view class="ai-entry-icon">
+        AI
+      </view>
+
+      <view class="ai-entry-content">
+        <view class="ai-entry-title">
+          {{openingAgent
+            ? '正在打开微信 AI…'
+            : '用微信 AI 创建备忘录'}}
+        </view>
+
+        <view class="ai-entry-desc">
+          说“明天16:43提醒我抢票”即可自动记录
+        </view>
+      </view>
+
+      <view class="ai-entry-arrow">
+        ›
+      </view>
+    </view>
+
+    <!-- 数量统计 -->
     <view class="stats-row">
       <view class="stat-card">
-        <view class="stat-num">{{stats.all}}</view>
-        <view class="stat-label">全部</view>
+        <view class="stat-num">
+          {{stats.all}}
+        </view>
+
+        <view class="stat-label">
+          全部
+        </view>
       </view>
 
       <view class="stat-card">
-        <view class="stat-num">{{stats.pending}}</view>
-        <view class="stat-label">未完成</view>
+        <view class="stat-num">
+          {{stats.pending}}
+        </view>
+
+        <view class="stat-label">
+          未完成
+        </view>
       </view>
 
       <view class="stat-card">
-        <view class="stat-num">{{stats.completed}}</view>
-        <view class="stat-label">已完成</view>
+        <view class="stat-num">
+          {{stats.completed}}
+        </view>
+
+        <view class="stat-label">
+          已完成
+        </view>
       </view>
     </view>
 
+    <!-- 筛选按钮 -->
     <view class="filter-bar">
       <view
         class="filter-item {{currentFilter === 'all' ? 'active' : ''}}"
@@ -56,18 +139,34 @@
       </view>
     </view>
 
-    <view class="section-title">备忘录列表</view>
+    <!-- 列表标题 -->
+    <view class="section-title">
+      备忘录列表
+    </view>
 
-    <block wx:if="{{filteredMemos.length > 0}}">
-      <block wx:for="{{filteredMemos}}" wx:key="memoId">
+    <!-- 有符合条件的备忘录 -->
+    <block
+      wx:if="{{filteredMemos.length > 0}}"
+    >
+      <block
+        wx:for="{{filteredMemos}}"
+        wx:key="memoId"
+      >
         <view class="memo-card">
+
           <view class="memo-top">
-            <view class="memo-content {{item.status === 'completed' ? 'completed-text' : ''}}">
+            <view
+              class="memo-content {{item.status === 'completed' ? 'completed-text' : ''}}"
+            >
               {{item.content}}
             </view>
 
-            <view class="status-tag {{item.status === 'completed' ? 'done' : 'pending'}}">
-              {{item.status === 'completed' ? '已完成' : '未完成'}}
+            <view
+              class="status-tag {{item.status === 'completed' ? 'done' : 'pending'}}"
+            >
+              {{item.status === 'completed'
+                ? '已完成'
+                : '未完成'}}
             </view>
           </view>
 
@@ -85,7 +184,9 @@
               data-id="{{item.memoId}}"
               bindtap="toggleComplete"
             >
-              {{item.status === 'completed' ? '取消完成' : '标记完成'}}
+              {{item.status === 'completed'
+                ? '取消完成'
+                : '标记完成'}}
             </button>
 
             <button
@@ -96,13 +197,23 @@
               删除
             </button>
           </view>
+
         </view>
       </block>
     </block>
 
-    <view wx:else class="empty-box">
-      <view class="empty-title">还没有备忘录</view>
-      <view class="empty-desc">点击左上角加号，新建第一条备忘录</view>
+    <!-- 当前筛选结果为空 -->
+    <view
+      wx:else
+      class="empty-box"
+    >
+      <view class="empty-title">
+        还没有备忘录
+      </view>
+
+      <view class="empty-desc">
+        点击黄色加号手动创建，或使用微信 AI 说一句
+      </view>
     </view>
 
     <view class="bottom-space"></view>

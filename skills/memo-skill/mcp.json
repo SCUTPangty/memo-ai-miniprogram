@@ -2,52 +2,87 @@
   "apis": [
     {
       "name": "addMemo",
-      "description": "添加一条新的备忘录或待办事项。适用于用户想记录、提醒、安排某件事情的场景。",
+      "description": "添加一条新的备忘录。当用户希望记录、添加、创建或提醒某件事情时调用。如果用户表达了具体提醒时间，接口会申请微信订阅消息授权并创建云端提醒任务。",
       "inputSchema": {
         "type": "object",
         "properties": {
           "content": {
             "type": "string",
-            "description": "备忘录或待办的核心内容，例如：买洗衣液、写项目报告、问小王项目进度"
+            "description": "需要记录的核心事项，必须根据用户表达生成，不得编造。不要把提醒时间混入核心事项。"
           },
           "category": {
             "type": "string",
-            "description": "备忘录分类，例如：生活、购物、学习、工作、人情、游戏"
+            "description": "备忘录分类，例如生活、购物、学习、工作、人情、游戏。用户没有明确说明时，可根据内容判断。"
           },
           "remindTimeText": {
             "type": "string",
-            "description": "用户表达的提醒时间原文，例如：明天下午三点、下次去超市、今晚十二点。没有时间时可为空字符串"
-          },
-          "priority": {
-            "type": "string",
-            "description": "优先级，可取 low、normal、high。普通事项默认为 normal"
+            "description": "用户表达的完整提醒时间，例如今天16:43、明天下午三点、30分钟后、明天16:43左右、明天16:43提前15分钟。必须保留左右、大概、提前多少分钟等修饰信息。用户没有表达提醒时间时传空字符串。"
           }
         },
-        "required": ["content"]
+        "required": [
+          "content"
+        ]
       },
       "outputSchema": {
         "type": "object",
         "properties": {
           "memo": {
             "type": "object",
-            "description": "创建成功的备忘录对象"
+            "description": "创建成功的备忘录对象。"
+          },
+          "reminder": {
+            "type": "object",
+            "description": "微信提醒创建结果。",
+            "properties": {
+              "requested": {
+                "type": "boolean",
+                "description": "用户是否要求设置提醒。"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "disabled",
+                  "waiting",
+                  "rejected",
+                  "failed"
+                ],
+                "description": "disabled表示普通备忘录；waiting表示提醒任务创建成功；rejected表示用户未同意订阅消息；failed表示提醒创建失败。"
+              },
+              "remindAt": {
+                "type": "string",
+                "description": "实际发送提醒的绝对时间，ISO 8601 格式。"
+              },
+              "displayTime": {
+                "type": "string",
+                "description": "向用户展示的实际提醒时间。"
+              },
+              "taskId": {
+                "type": "string",
+                "description": "云端提醒任务ID。"
+              }
+            }
           }
         }
       }
     },
     {
       "name": "queryMemo",
-      "description": "查询用户已有的备忘录或待办事项。适用于用户询问今天有什么要做、还有什么没完成、购物清单有什么、已经完成了哪些等场景。",
+      "description": "查询用户已有的备忘录，可查询全部、未完成或已完成的事项。",
       "inputSchema": {
         "type": "object",
         "properties": {
           "category": {
             "type": "string",
-            "description": "要查询的分类，例如：生活、购物、学习、工作、人情、游戏。不限制分类时传空字符串"
+            "description": "要查询的分类。不限制分类时传空字符串。"
           },
           "status": {
             "type": "string",
-            "description": "待办状态，可取 all、pending、completed。all 表示全部，pending 表示未完成，completed 表示已完成"
+            "enum": [
+              "all",
+              "pending",
+              "completed"
+            ],
+            "description": "all 表示全部，pending 表示未完成，completed 表示已完成。"
           }
         }
       },
@@ -56,28 +91,28 @@
         "properties": {
           "memos": {
             "type": "array",
-            "description": "查询到的备忘录列表"
+            "description": "符合查询条件的备忘录列表。"
           },
           "total": {
             "type": "number",
-            "description": "查询到的备忘录数量"
+            "description": "查询结果数量。"
           }
         }
       }
     },
     {
       "name": "completeMemo",
-      "description": "将一条备忘录或待办标记为完成。优先使用 memoId 精确匹配；如果没有 memoId，则根据关键词匹配未完成事项。",
+      "description": "将某条未完成的备忘录标记为完成。优先使用真实 memoId 精确操作。",
       "inputSchema": {
         "type": "object",
         "properties": {
           "memoId": {
             "type": "string",
-            "description": "备忘录唯一 ID。若用户是通过列表或卡片选择某条备忘录，应优先传入 memoId"
+            "description": "通过查询接口获得的真实备忘录 ID，不得编造。"
           },
           "keyword": {
             "type": "string",
-            "description": "用于匹配备忘录内容的关键词，例如：洗衣液、论文、小王"
+            "description": "没有 memoId 时，用于匹配备忘录内容的关键词。"
           }
         }
       },
@@ -86,28 +121,28 @@
         "properties": {
           "matched": {
             "type": "boolean",
-            "description": "是否找到并完成了对应备忘录"
+            "description": "是否成功匹配并完成。"
           },
           "memo": {
             "type": "object",
-            "description": "被标记完成的备忘录对象"
+            "description": "被标记完成的备忘录。"
           }
         }
       }
     },
     {
       "name": "deleteMemo",
-      "description": "删除一条备忘录或待办。优先使用 memoId 精确删除；如果没有 memoId，则根据关键词匹配删除。",
+      "description": "删除一条备忘录。优先使用真实 memoId 精确删除。",
       "inputSchema": {
         "type": "object",
         "properties": {
           "memoId": {
             "type": "string",
-            "description": "备忘录唯一 ID。若用户是通过列表或卡片选择某条备忘录，应优先传入 memoId"
+            "description": "通过查询接口获得的真实备忘录 ID，不得编造。"
           },
           "keyword": {
             "type": "string",
-            "description": "用于匹配备忘录内容的关键词，例如：洗衣液、论文、小王"
+            "description": "没有 memoId 时，用于匹配备忘录内容的关键词。"
           }
         }
       },
@@ -116,11 +151,11 @@
         "properties": {
           "deleted": {
             "type": "boolean",
-            "description": "是否成功删除"
+            "description": "是否成功删除。"
           },
           "memo": {
             "type": "object",
-            "description": "被删除的备忘录对象"
+            "description": "被删除的备忘录。"
           }
         }
       }
